@@ -159,6 +159,38 @@ file-based handoff solved this immediately.
 
 ---
 
+### Pattern 9: Parallel Implementation on Shared Files
+**What:** Two agents implement separate PRs simultaneously, even when both touch
+the same file. Requires conventions to avoid friction without heavy branching overhead.
+
+**Why it works:** Parallelism doubles throughput when changes target different
+functions/sections. The file-level overlap is manageable with lightweight rules.
+
+**Key conventions:**
+1. **Assign to different functions** — never have two agents modify the same function
+   in parallel. Pipeline files organized by phase make this natural.
+2. **Test naming for filtering** — PR-specific tests use descriptive names that can be
+   selected/excluded with `-k`. PR request files include the exclusion pattern.
+3. **Don't touch the other agent's code** — if you see changes from the parallel PR
+   in your working tree, leave them alone. Review happens independently.
+4. **Accept messy history** — if changes get bundled in the same commit, that's fine.
+   Review is per-PR via request/results files, not per-commit.
+
+**When to sequence instead:** If two PRs need to modify the **same function**, make
+them sequential. The cost of coordination exceeds the benefit of parallelism.
+
+**Observed friction (Mozartino PR 3+4):**
+- Test bleed: PR 3 tests imported PR 3-only code, failing during PR 4 development.
+  Solved by `-k` exclusion in PR request file.
+- Accidental commit bundling: PR 3 changes in the working tree got committed with PR 4.
+  Harmless — both PRs reviewed independently.
+- Review noise: reviewers had to separate PR-specific hunks. Solved by PR requests
+  noting "review only PR N-relevant hunks."
+
+All issues were low-severity and resolved without manual merge conflict resolution.
+
+---
+
 ## Anti-Patterns to Avoid
 
 ### Anti-Pattern 1: Using It for Everything
