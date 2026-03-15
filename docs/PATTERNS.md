@@ -1,0 +1,207 @@
+# Patterns & Anti-Patterns
+
+## Patterns That Work
+
+### Pattern 1: The Shared Contract
+**What:** Both agents receive the same project documents, constraints, and
+non-negotiable principles before any analysis.
+
+**Why it works:** Disagreement stays productive because it's grounded in shared
+reference material. Without a shared contract, agents disagree randomly. With one,
+they disagree about things that matter.
+
+**Example:** In the Mozartino case, both agents had access to the Product Constitution
+(4 principles about faithfulness to musician intent). When one agent proposed a filter
+that could delete real notes, the other agent cited the constitution to flag the
+violation. The shared contract made the disagreement actionable.
+
+**Implementation:**
+- Create a `docs/` folder with project principles, architecture decisions, constraints
+- Include this context in every agent prompt
+- Reference specific documents when asking for analysis
+
+---
+
+### Pattern 2: Narrow Question, Structured Output
+**What:** Give agents a specific question and an explicit artifact format.
+Don't ask "what do you think?" — ask "classify these 6 issues as safe-fix vs.
+editorial-choice and produce a numbered list with implementation direction."
+
+**Why it works:** Narrow questions produce comparable outputs. Vague questions
+produce incomparable outputs. You can't converge if the artifacts don't share
+a structure.
+
+**Implementation:**
+- Define the artifact contract before starting (see METHODOLOGY.md templates)
+- Use numbered lists, tables, or consistent sections
+- Ask for classification/categorization, not open-ended opinion
+
+---
+
+### Pattern 3: Draft in One, Review in the Other
+**What:** Agent A produces the initial analysis. Agent B reviews Agent A's output
+(not the raw problem). This is the core Cross-Talk loop.
+
+**Why it works:** Review activates different capabilities than generation.
+An agent reviewing another agent's work engages critically with existing reasoning
+rather than defending its own. This catches blind spots that self-review misses.
+
+**Implementation:**
+- Phase 1: Agent A generates artifact
+- Phase 2: Pass artifact to Agent B with "review this — what's missing, wrong, or risky?"
+- Phase 3: Converge based on the review
+
+---
+
+### Pattern 4: Classification Before Implementation
+**What:** Before any code changes, classify findings into groups:
+1. Things that are clearly bugs/errors (safe to fix)
+2. Things that are judgment calls (need human decision)
+3. Things that are feature requests (future work)
+
+**Why it works:** It prevents scope creep and ensures that "obviously safe" fixes
+don't get bundled with controversial changes. Both agents can agree on the
+classification even if they disagree on implementation details.
+
+**Implementation:**
+- Require both agents to produce the same classification structure
+- Only implement items that both agents classify as "safe to fix"
+- Items with disagreed classification need human review
+
+---
+
+### Pattern 5: The Durable Artifact Trail
+**What:** Every Cross-Talk phase produces a named markdown file that is committed
+to the repo or stored in a known location.
+
+**Why it works:** Future agents (or humans) can reconstruct the reasoning chain
+without re-running the analysis. Artifacts are cheaper than tokens.
+
+**Implementation:**
+```
+docs/
+  agent-a-analysis.md          # Phase 1
+  agent-b-analysis.md          # Phase 1
+  cross-review-agent-a.md      # Phase 2
+  cross-review-agent-b.md      # Phase 2
+  converged-analysis.md        # Phase 3
+  implementation-plan.md       # Phase 4
+  archive/                     # After convergence, move intermediates here
+```
+
+---
+
+### Pattern 6: The "Changed My Mind" Flag
+**What:** During review, agents explicitly flag items where they changed their
+position after seeing the other agent's work.
+
+**Why it works:** These items are the highest-value output of the review process.
+If an agent changes its mind, that means the cross-review caught a genuine blind spot.
+Tracking these builds empirical evidence for the value of the process.
+
+**Implementation:**
+- Add a "Revised Positions" section to the review template
+- Ask: "After reviewing Agent B's work, which of your original recommendations
+  would you change?"
+
+---
+
+### Pattern 7: Optimize for Durable Artifacts
+**What:** When making a choice between spending tokens on more review rounds vs.
+spending tokens on better documentation, choose documentation.
+
+**Why it works:** Durable artifacts save more money than micromanaging model choice.
+A well-documented decision means no future agent needs to rediscover it. A third
+review round might catch one more edge case, but a clear document prevents
+hundreds of future wasted tokens.
+
+**Implementation:**
+- After convergence, invest in the final artifact quality
+- Archive intermediates but keep them accessible
+- Update project state docs with Cross-Talk conclusions
+
+---
+
+## Anti-Patterns to Avoid
+
+### Anti-Pattern 1: Using It for Everything
+**What:** Running Cross-Talk for every code change, including trivial fixes.
+
+**Why it fails:** Cross-Talk costs ~$1.50-2.50 per session. Using it for a typo fix
+or a log message change wastes money and time without meaningful quality improvement.
+
+**Rule of thumb:** If you wouldn't ask a senior engineer for a second opinion,
+don't use Cross-Talk.
+
+---
+
+### Anti-Pattern 2: Same Model, Different Prompt
+**What:** Running the "same agent twice with different system prompts" instead of
+using genuinely different models.
+
+**Why it fails:** Same model = same blind spots, same training biases, same reasoning
+patterns. The value of Cross-Talk comes from model diversity. A Claude reviewing
+Claude's work will miss the same things. A Codex reviewing Claude's work will catch
+different things.
+
+**Exception:** Using the same model with subagents for parallel *implementation*
+is fine — the value there is parallelism, not review quality.
+
+---
+
+### Anti-Pattern 3: Letting Agents See Each Other During Generation
+**What:** Agent B can see Agent A's work-in-progress during Phase 1.
+
+**Why it fails:** Anchoring bias. Agent B's analysis will be contaminated by
+Agent A's framing. You lose the independent reasoning that makes cross-review valuable.
+
+**Rule:** Phase 1 must be fully independent. No peeking.
+
+---
+
+### Anti-Pattern 4: Converging by Averaging
+**What:** Taking the "middle ground" between two agent positions without actually
+resolving the disagreement.
+
+**Why it fails:** The value of disagreement is that it highlights real decisions.
+Averaging papier-mâchés over the decision without making it. "Agent A says filter
+at 40 velocity, Agent B says 60, let's use 50" is not convergence — it's avoidance.
+
+**Instead:** Understand *why* they disagree. Adopt the position with better reasoning,
+or flag it as a human decision.
+
+---
+
+### Anti-Pattern 5: Skipping the Artifact Contract
+**What:** Asking both agents to "analyze this" without specifying output format.
+
+**Why it fails:** You get two incomparable documents. One produces a bullet list,
+the other writes an essay. Convergence becomes a formatting exercise instead of
+a reasoning exercise.
+
+**Rule:** Always define the artifact contract before Phase 1.
+
+---
+
+### Anti-Pattern 6: Treating Agent Assignment as a Hard Rule
+**What:** Rigidly assigning "Claude always does architecture, Codex always does
+implementation" without evaluating per-task.
+
+**Why it fails:** Model capabilities change with updates. Task framing matters more
+than model choice. Rigid rules prevent you from discovering when the "wrong" agent
+is actually better for a specific task.
+
+**Instead:** Use the agent profiles as a starting heuristic and adjust based on
+empirical results. Track which agent performs best on which tasks in your specific
+project context.
+
+---
+
+### Anti-Pattern 7: Not Archiving
+**What:** Leaving all intermediate review documents in the active docs folder.
+
+**Why it fails:** Future agents (and humans) get confused by superseded analysis.
+The intermediate docs served their purpose during convergence but are noise afterward.
+
+**Rule:** After convergence, archive intermediate docs. Keep the final converged
+artifact and the implementation plan in the active docs.
