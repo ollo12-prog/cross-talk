@@ -122,6 +122,43 @@ hundreds of future wasted tokens.
 
 ---
 
+### Pattern 8: File-Based Review Handoff
+**What:** When one agent implements and another reviews, exchange findings through
+structured markdown files in the repo — not chat messages.
+
+Two files per review cycle:
+- `{id}-request.md` — created by implementer: what to review, checklist, verification commands
+- `{id}-results.md` — created by reviewer: verdict, findings with severity, verification results
+
+**Why it works:** Chat is ephemeral. If the reviewer puts findings in chat and the
+implementer's context resets, the findings are lost. Files survive session boundaries,
+tool switches, and model changes. Any agent can pick up and continue.
+
+**Results format:**
+```
+## Verdict: approve | request changes | flag constitutional concern
+
+## Findings
+- **[severity]** file:line — description
+  - Suggested fix
+```
+
+Severity levels: `constitutional` (blocker), `bug` (blocker), `spec-gap` (should fix),
+`nit` (optional).
+
+**Lifecycle:**
+1. Implementer commits code, creates `{id}-request.md`
+2. Reviewer reads request, runs verification, creates `{id}-results.md`
+3. Implementer appends `## Resolutions` section to results file
+4. Reviewer appends `## Re-Review` section with updated verdict
+5. Both files deleted after final approval
+
+**Observed in:** Mozartino PR 2 — reviewer (Codex) initially put comments in chat,
+findings were invisible to implementer (Claude) in next session. Switching to
+file-based handoff solved this immediately.
+
+---
+
 ## Anti-Patterns to Avoid
 
 ### Anti-Pattern 1: Using It for Everything
@@ -205,3 +242,14 @@ The intermediate docs served their purpose during convergence but are noise afte
 
 **Rule:** After convergence, archive intermediate docs. Keep the final converged
 artifact and the implementation plan in the active docs.
+
+---
+
+### Anti-Pattern 8: Review in Chat
+**What:** Reviewer communicates findings through conversation instead of durable files.
+
+**Why it fails:** Chat context is session-scoped. When the implementer starts a new
+session (or a different agent picks up), the findings are gone. The human becomes
+the bottleneck, manually relaying information between agents.
+
+**Instead:** Use Pattern 8 (file-based handoff). The repo is the communication channel.
