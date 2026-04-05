@@ -24,6 +24,9 @@ __pycache__/
 .venv/
 venv/
 
+# Local working notes (not for public repo)
+.local/
+
 # Archives of intermediate Cross-Talk artifacts
 # (keep in git only if intentionally committed)
 docs/examples/archive/
