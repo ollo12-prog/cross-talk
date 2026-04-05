@@ -71,6 +71,82 @@ Human → Either Agent: "Convert the converged analysis into an implementation p
 
 **Output:** Actionable implementation plan ready for execution.
 
+## Failure Modes and Anti-Patterns
+
+Cross-Talk is useful, but it is not self-validating. These are the most common
+ways it can go wrong:
+
+### 1. Correlated Error from Shared Bad Context
+
+If both agents are given the same flawed premise, stale architecture document,
+or biased framing, they may independently converge on the same wrong answer.
+Agreement is not proof of correctness.
+
+Mitigation:
+- Include source-of-truth documents, not just summaries
+- Ask at least one reviewer to challenge assumptions explicitly
+- Prefer validation criteria tied to code, tests, or user-visible behavior
+
+### 2. Human Steering Bias
+
+If the human subtly nudges one agent toward a preferred answer, the process stops
+being independent review and becomes prompt-shaped confirmation.
+
+Mitigation:
+- Keep Phase 1 prompts symmetrical
+- Avoid hints like "the other model missed X"
+- Use a fixed artifact contract before either agent starts
+
+### 3. Anchoring During Convergence
+
+The convergence phase can collapse too early around whichever draft is more
+confidently written, more detailed, or simply arrives first.
+
+Mitigation:
+- Compare disagreements explicitly before merging
+- Require the convergence doc to explain why one view was adopted
+- Treat "better argued" and "more correct" as different things
+
+### 4. Review Loop Bloat
+
+More rounds do not always produce more truth. They can also produce repetition,
+false confidence, and unnecessary token spend.
+
+Mitigation:
+- Stop when disagreement has narrowed to a small set of real decisions
+- Use deeper rounds only for high-stakes or high-ambiguity work
+- Prefer a human decision when the remaining disagreement is fundamentally about product tradeoffs
+
+### 5. Artifact Drift
+
+If old review docs remain visible but no longer reflect the current decision,
+future agents may pick up stale context and restart already-resolved debates.
+
+Mitigation:
+- Promote one active source-of-truth document after convergence
+- Archive or clearly label intermediate artifacts
+- Update project state docs to point at the active decision
+
+### 6. False Precision
+
+Cross-Talk outputs can look rigorous even when they are based on one example,
+light evidence, or local intuition. Nice tables are not validation.
+
+Mitigation:
+- Mark clearly what is observed, inferred, or hypothesized
+- Separate implementation-ready decisions from future research ideas
+- Prefer phrases like "in this case" or "based on this workflow" when broad evidence is limited
+
+### 7. Overuse
+
+Not every task benefits from cross-agent review. Overusing it slows momentum and
+burns tokens on work that was already low-risk.
+
+Mitigation:
+- Use the second-opinion threshold
+- Skip Cross-Talk for mechanical changes
+- Reserve it for judgment-heavy or trust-sensitive work
+
 ## Variations
 
 ### Lightweight (2-Pass)

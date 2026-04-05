@@ -28,6 +28,10 @@ the **consequence of being wrong**.
 
 ## Cost Model (March 2026 Pricing)
 
+These numbers are illustrative, not authoritative budgeting data. Use them as
+planning heuristics unless you have current provider invoices or published rates
+for your exact setup.
+
 ### Per-Model Pricing (per million tokens)
 
 | Model | Input | Output | Notes |
@@ -66,15 +70,17 @@ the **consequence of being wrong**.
 
 ### Comparison: Cross-Talk vs. Alternatives
 
-| Approach | Cost | Quality | Time |
+| Approach | Cost | Expected quality | Time |
 |----------|------|---------|------|
 | Single agent, one pass | $0.30-0.50 | Good | 2-5 min |
 | Single agent, self-review | $0.60-1.00 | Better | 5-10 min |
-| Cross-Talk standard | $1.50-2.50 | Best | 15-30 min |
-| Human senior engineer (4hrs) | $200-400 | Best | 4 hours |
+| Cross-Talk standard | $1.50-2.50 | Often best among low-cost AI-only options | 15-30 min |
+| Human senior engineer (4hrs) | $200-400 | Potentially best, context-dependent | 4 hours |
 
-Cross-Talk standard protocol achieves comparable quality to human senior review
-at <1% of the cost and <10% of the time.
+In favorable cases, Cross-Talk can produce a review outcome that is much closer
+to senior-engineer-style scrutiny than a single one-pass agent workflow, at a
+small fraction of the direct cost. That should be treated as a practical heuristic,
+not a universal benchmark.
 
 ## Cost Optimization Strategies
 
@@ -111,7 +117,7 @@ If no, use a single agent.
 
 ## Token Efficiency by Agent
 
-Observed in practice (Mozartino case study):
+Observed in one internal case study (Mozartino):
 
 | Task Type | Claude Tokens | Codex Tokens | Ratio |
 |-----------|--------------|--------------|-------|
@@ -120,20 +126,21 @@ Observed in practice (Mozartino case study):
 | Code generation | ~60K | ~15K | 4x |
 | Review | ~70K | ~50K | 1.4x |
 
-Claude consistently uses more tokens for the same output, especially for code
-generation. For reasoning-heavy tasks, the gap narrows. For implementation,
-Codex is significantly more efficient.
+In that case study, Claude used more tokens for the same general scope, especially
+for code generation. For reasoning-heavy tasks, the gap narrowed. Treat this as a
+local observation, not a permanent cross-model law.
 
 ## Break-Even Analysis
 
-Cross-Talk breaks even (vs. single-agent + fixing mistakes later) when:
+Cross-Talk often starts to make economic sense (vs. single-agent + fixing mistakes later) when:
 
-- **Bug cost > ~$5**: If a missed issue would cost more than ~$5 of engineer time
-  to fix, the cross-review was worth it.
+- **Bug cost is clearly above the review cost**: If a missed issue would cost more
+  than the review itself to fix, the cross-review is easier to justify.
 - **Trust cost is high**: Products where user trust is the primary value proposition
   should always use cross-review for changes that affect user-facing behavior.
-- **Rework risk > 20%**: If there's a >20% chance a single-agent approach would
-  need significant rework, cross-review is cheaper upfront.
+- **Rework risk is material**: If there is a meaningful chance a single-agent
+  approach will trigger significant rework, cross-review may be cheaper upfront.
 
-For most non-trivial engineering decisions, cross-review is cheaper than the
-alternative.
+For many non-trivial engineering decisions, especially trust-sensitive ones,
+cross-review is a rational upfront cost. Whether it is cheaper than the alternative
+depends on team speed, model pricing, and the consequence of mistakes.

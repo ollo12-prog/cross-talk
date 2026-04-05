@@ -4,32 +4,34 @@ Current state of tooling for cross-agent workflows. Last updated: March 2026.
 
 ## IDE-Level Integration
 
-### VS Code + GitHub Copilot (v1.109+)
-Both Claude and Codex are now available under GitHub Copilot's agent mode.
-You can switch between models in the same workspace. This is the most natural
-environment for dual-wielding today.
+This document mixes stable workflow guidance with fast-moving product details.
+Where a claim is vendor- or version-specific, treat it as time-bounded and verify
+before operationalizing it.
 
-- Claude Code extension: ~5.2M installs
-- GitHub Copilot (Codex backend): ~4.9M installs
+### VS Code + GitHub Copilot
+At times, it is possible to use multiple model families from closely related IDE
+surfaces in the same workspace. When that is available, it can be a natural
+environment for dual-wielding.
+
 - Same workspace, same file context, different models
+- Exact model availability and UX may vary by product version, plan, and date
 
 **Cross-Talk relevance:** Good for Phase 1 (generate with one model, switch to
 another for review). No built-in protocol support — you manage the handoff manually.
 
 ### Claude Code CLI
-Subagents for parallel task delegation within a session. Experimental "Agent Teams"
-for multi-agent orchestration. Works well for fan-out implementation after convergence.
+Supports subagents for parallel task delegation within a session. Works well for
+fan-out implementation after convergence when you want one environment to coordinate multiple tasks.
 
 ### Codex CLI
-Operates in git worktrees with sandboxed execution. Designed for parallel
-independent tasks. Reusable skills system for codifying common patterns.
+Operates well with sandboxed execution and parallel independent tasks. Reusable
+skills or instruction systems help codify common patterns.
 
 ## Orchestration Frameworks
 
 ### LangGraph
-Probably the most common serious orchestration choice for explicit control flow
-and supervisor patterns. Good for building the full Cross-Talk protocol
-programmatically.
+One of the stronger orchestration choices for explicit control flow and supervisor
+patterns. Good for building the full Cross-Talk protocol programmatically.
 
 - Define agents as nodes, review loops as edges
 - Explicit state management between phases
@@ -39,7 +41,7 @@ programmatically.
 **Best for:** Teams that want programmatic control over the entire protocol.
 
 ### CrewAI
-Popular for role-based agent teams with less low-level plumbing.
+Commonly recommended for role-based agent teams with less low-level plumbing.
 
 - Define agents with roles, goals, and backstories
 - Task delegation between agents
@@ -48,9 +50,9 @@ Popular for role-based agent teams with less low-level plumbing.
 **Best for:** Quick setup of role-based review workflows.
 
 ### AutoGen (Microsoft)
-Multi-agent conversation patterns, research-oriented. Microsoft now points
-many users toward newer framework directions, but still relevant for
-conversational review patterns.
+Known for multi-agent conversation patterns and research-oriented workflows.
+Still relevant for conversational review patterns, even as the surrounding Microsoft
+agent ecosystem continues to evolve.
 
 **Best for:** Research and experimentation with conversation-based review.
 
@@ -75,7 +77,7 @@ Handoff patterns, multi-agent coordination.
 ## Interoperability Layer
 
 ### Model Context Protocol (MCP)
-MCP matters significantly for Cross-Talk because it reduces tool-integration
+MCP matters significantly for Cross-Talk because it can reduce tool-integration
 friction across agents and vendors. Instead of each agent needing its own
 tool implementations, MCP provides a shared protocol.
 

@@ -9,9 +9,14 @@ The biggest factor in output quality is not which model you choose — it's:
 2. **Clarity of the artifact contract** — what format and structure the output should take
 3. **Whether the task is open-ended analysis or constrained execution**
 
-That said, different models do have real strengths. Here's what we've observed.
+That said, different models do have real strengths. The guidance below is based
+on observed workflow fit, not a permanent ranking. Re-check it as models, tools,
+and your prompting quality change.
 
 ## Current Agent Landscape (March 2026)
+
+This section is best read as a working field guide. It is intentionally practical,
+but it should not be treated as a stable benchmark across all teams or all releases.
 
 ### Claude (Anthropic)
 
@@ -31,7 +36,7 @@ That said, different models do have real strengths. Here's what we've observed.
 - Sometimes verbose when concise would suffice
 - Reasoning tokens are expensive on complex tasks
 
-**Best for in Cross-Talk:**
+**Best for in Cross-Talk today:**
 - Phase 1 generation for architecture and design
 - Phase 2 review (especially catching principle violations)
 - Phase 3 convergence synthesis
@@ -57,7 +62,7 @@ within a single session. Experimental "Agent Teams" feature.
 - Less likely to push back on questionable approaches
 - Shorter effective context for multi-document reasoning
 
-**Best for in Cross-Talk:**
+**Best for in Cross-Talk today:**
 - Implementation from converged specs
 - Parallel execution of independent work items
 - Test generation and verification
@@ -90,9 +95,12 @@ exposes codex_tool for orchestration.
 
 ## Task-to-Agent Assignment Guide
 
+Use these tables as starting heuristics. They are not rules. If your results
+show the opposite pattern for your codebase, trust the evidence from your own workflow.
+
 ### By Workflow Phase
 
-| Workflow Phase | Recommended Agent | Reasoning |
+| Workflow Phase | Often a good fit | Reasoning |
 |---------------|-------------------|-----------|
 | Requirements synthesis | Claude | Open-ended analysis, needs judgment |
 | Architecture & tradeoff review | Claude | Principle-based reasoning |
@@ -105,7 +113,7 @@ exposes codex_tool for orchestration.
 
 ### By Task Shape
 
-| Task Shape | Better Fit | Why |
+| Task Shape | Often a better fit | Why |
 |-----------|-----------|-----|
 | Open-ended analysis | Claude | Better at exploring possibility space |
 | Constrained execution | Codex | Efficient at following clear specs |

@@ -1,0 +1,29 @@
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+
+# Node (in case tooling is added later)
+node_modules/
+package-lock.json
+
+# Python (in case tooling is added later)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Archives of intermediate Cross-Talk artifacts
+# (keep in git only if intentionally committed)
+docs/examples/archive/

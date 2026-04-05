@@ -79,6 +79,44 @@ that violated the product's constitutional guarantees.
 The cost of the review: ~$2-3 in tokens.
 The cost of the bug: user trust, potentially unrecoverable.
 
+## Related Work
+
+Cross-Talk was developed independently from hands-on multi-agent work on a production
+project. We later discovered strong alignment with academic research on multi-agent debate:
+
+- **Irving, Christiano & Amodei (2018)** — ["AI Safety via Debate"](https://arxiv.org/abs/1805.00899).
+  The foundational paper proposing that debate between AI agents can produce more truthful
+  outputs than either agent alone. Theoretical result: debate with optimal play can answer
+  any question in PSPACE given polynomial-time judges.
+
+- **Du et al. (2023)** — ["Improving Factuality and Reasoning through Multiagent Debate"](https://arxiv.org/abs/2305.14325)
+  (ICML 2024). Multiple LLM instances debating over rounds significantly reduces
+  hallucinations and improves reasoning. Limitation: uses the same model, not different
+  providers. Cross-Talk's requirement for model diversity goes further.
+
+- **A-HMAD (2025)** — ["Adaptive Heterogeneous Multi-Agent Debate"](https://link.springer.com/article/10.1007/s44443-025-00353-3).
+  The most directly relevant study. Heterogeneous models (different architectures) debating
+  together produce 30%+ fewer factual errors and reach 92% unanimous agreement. This
+  validates Cross-Talk's core thesis: model diversity is not optional — it's the mechanism.
+
+- **ChatEval (2023)** — [Chan, Chen et al.](https://arxiv.org/abs/2308.07201) (ICLR 2024).
+  Multi-agent evaluation with diverse roles outperforms single-judge evaluation. Key finding:
+  same-role prompts degrade performance. This validates Cross-Talk's anti-pattern: same
+  model twice = same blind spots.
+
+- **D3 (2024)** — ["Debate, Deliberate, Decide"](https://arxiv.org/abs/2410.04663).
+  Cost-aware adversarial framework with role-specialized agents. Finding: 3-7 agents offer
+  the best accuracy-to-cost ratio.
+
+The [Ralph Wiggum Technique](https://github.com/ghuntley/how-to-ralph-wiggum) influenced
+Cross-Talk's emphasis on artifact-based persistence — progress lives in files and git
+history, not in agent memory or chat context.
+
+The key gap Cross-Talk fills: these papers and tools provide theory, evidence, and
+infrastructure. None provide a **prescriptive, step-by-step practitioner methodology**
+with artifact contracts, failure modes, cost economics, and explicit guidance on when
+not to use it.
+
 ## Status (March 2026)
 
 Cross-agent review is at the **transition point from cutting edge to early mainstream**.
